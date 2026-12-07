@@ -68,6 +68,14 @@ class Icons::SpriteTest < Minitest::Test
     assert_match(/not a valid SVG/, err)
   end
 
+  def test_does_not_set_root_fill_and_stroke_on_the_symbol
+    result = Icons::Sprite.new(icons: ["academic-cap"], library: "heroicons", variant: "outline").svg
+
+    symbol = result[/<symbol id="heroicons_outline_academic-cap"[^>]*>/]
+
+    refute_match(/ fill=| stroke=/, symbol)
+  end
+
   def test_generates_multiple_symbols
     Icons.configure do |config|
       config.sprite = {
