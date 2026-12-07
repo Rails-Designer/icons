@@ -75,7 +75,41 @@ class Icons::SyncTest < Minitest::Test
     end
   end
 
+  def test_move_library_updates_a_previously_synced_library
+    Dir.mktmpdir do |dir|
+      temp = File.join(dir, "temp")
+      destination = File.join(dir, "icons")
+      write_file(File.join(temp, "outline", "check.svg"), "new")
+      write_file(File.join(temp, "outline", "star.svg"), "added")
+      write_file(File.join(destination, "tabler", "outline", "check.svg"), "old")
+      write_file(File.join(destination, "tabler", "outline", "mine.svg"), "custom")
+
+      sync = Icons::Sync.new("tabler")
+      sync.instance_variable_set(:@temp_directory, temp)
+
+      with_icons_path(destination) { capture_io { sync.send(:move_library) } }
+
+      synced = File.join(destination, "tabler", "outline")
+      assert_equal "new", File.read(File.join(synced, "check.svg"))
+      assert_equal "added", File.read(File.join(synced, "star.svg"))
+      assert_equal "custom", File.read(File.join(synced, "mine.svg"))
+    end
+  end
+
   private
+
+  def write_file(path, content)
+    FileUtils.mkdir_p(File.dirname(path))
+    File.write(path, content)
+  end
+
+  def with_icons_path(path)
+    original = Icons.configuration.icons_path
+    Icons.configuration.icons_path = path
+    yield
+  ensure
+    Icons.configuration.icons_path = original
+  end
 
   def with_stdin(input)
     original = $stdin
