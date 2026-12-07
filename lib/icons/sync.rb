@@ -77,7 +77,7 @@ module Icons
       destination = File.join(Icons.configuration.icons_path, @name)
 
       FileUtils.mkdir_p(destination)
-      FileUtils.mv(Dir.glob("#{@temp_directory}/*"), destination, force: true)
+      FileUtils.cp_r(Dir.glob("#{@temp_directory}/*"), destination)
 
       puts "[Icons] Synced '#{@name}' library #{%w[😃 🎉 ✨].sample}"
     end
