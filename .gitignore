@@ -67,3 +67,8 @@ docker-compose.override.yml
 debug.log
 
 pkg/
+
+
+# Ignore local dev environment overrides
+mise.local.toml
+.devcontainer/devcontainer.local.json
